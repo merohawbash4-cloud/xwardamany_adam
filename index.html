@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خواردەمەنی ئادەم</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f7f9fa; color: #333; padding-bottom: 90px; }
+        
+        .adam-header { background: #ff5a00; color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .adam-location { font-size: 14px; font-weight: bold; display: flex; flex-direction: column; }
+        .adam-location span { font-size: 11px; opacity: 0.9; color: #ffe0d0; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+
+        .admin-panel { display: none; background: white; padding: 15px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; border: 2px dashed #ff5a00; }
+        .admin-panel h3 { color: #ff5a00; font-size: 14px; margin-bottom: 10px; font-weight: bold; }
+        .input-box { margin-bottom: 8px; }
+        .input-box label { display: block; font-size: 11px; font-weight: bold; margin-bottom: 3px; color: #666; }
+        .input-box input { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
+        .btn-post { background: #ff5a00; color: white; border: none; width: 100%; padding: 10px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+
+        .restaurant-banner { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 15px; position: relative; }
+        .banner-img { width: 100%; height: 160px; object-fit: cover; background: #eee; }
+        .restaurant-info { padding: 16px; position: relative; }
+        .restaurant-logo { width: 65px; height: 65px; border-radius: 50%; border: 3px solid white; object-fit: cover; position: absolute; top: -35px; right: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); background: #ff5a00; }
+        
+        .restaurant-title { font-size: 20px; font-weight: bold; margin-top: 15px; margin-bottom: 5px; color: #111; cursor: pointer; user-select: none; display: inline-block; }
+        .restaurant-tags { font-size: 12px; color: #666; margin-bottom: 10px; }
+
+        .menu-heading { font-size: 16px; font-weight: bold; margin: 10px 0 12px 0; color: #111; }
+
+        .food-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; margin-bottom: 12px; padding: 12px; align-items: center; position: relative; border: 1px solid #f0f0f0; }
+        .food-img { width: 90px; height: 90px; border-radius: 10px; object-fit: cover; margin-left: 12px; background: #eee; }
+        .food-details { flex-grow: 1; }
+        .food-name { font-size: 15px; font-weight: bold; margin-bottom: 3px; color: #111; }
+        .food-price { font-size: 14px; font-weight: bold; color: #ff5a00; margin-bottom: 8px; }
+        .btn-add-cart { background: #fff0eb; color: #ff5a00; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        
+        .btn-del { display: none; background: #ff3b30; color: white; border: none; padding: 3px 6px; font-size: 9px; border-radius: 4px; position: absolute; top: 8px; left: 8px; cursor: pointer; }
+        body.admin-mode .btn-del { display: block; }
+
+        .floating-cart-btn { position: fixed; bottom: 20px; right: 20px; background: #ff5a00; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(255,90,0,0.4); cursor: pointer; z-index: 1500; font-weight: bold; font-size: 11px; border: 2px solid white; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: flex-end; }
+        .modal-content { background: white; width: 100%; max-width: 600px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .close-modal { background: none; border: none; font-size: 20px; cursor: pointer; font-weight: bold; color: #555; }
+        
+        .cart-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; border-bottom: 1px solid #f9f9f9; padding-bottom: 8px; }
+        .cart-row-controls { display: flex; align-items: center; gap: 8px; font-weight: bold; }
+        .qty-btn { background: #f0f0f0; border: none; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        .checkout-box { margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px; }
+        .checkout-box label { display: block; font-size: 11px; font-weight: bold; color: #666; margin-bottom: 3px; }
+        .checkout-box input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; outline: none; }
+        .checkout-box input:focus { border-color: #ff5a00; }
+        
+        .btn-order-whatsapp { background: #00c853; color: white; border: none; width: 100%; padding: 13px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,200,83,0.3); display: flex; align-items: center; justify-content: center; gap: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="adam-header">
+        <div class="adam-location">
+            خواردەمەنی ئادەم <span>گەیاندنی ماڵەوە</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="admin-panel" id="adminPanelBox">
+            <h3>➕ زیادکردنی خواردن (تایبەت بە ئەدمین)</h3>
+            <div class="input-box">
+                <label>ناوی خواردن:</label>
+                <input type="text" id="inputName" placeholder="بۆ نموونە: یاپراخ">
+            </div>
+            <div class="input-box">
+                <label>نرخ بە ژمارە (تەنها ژمارە بنووسە، وەک 10000):</label>
+                <input type="number" id="inputPrice" placeholder="10000">
+            </div>
+            <div class="input-box">
+                <label>وێنەی خواردن لە گەلەرییەوە:</label>
+                <input type="file" id="inputImageFile" accept="image/*">
+            </div>
+            <button class="btn-post" onclick="addNewFoodItem()">بڵاوکردنەوە لە مەینوو</button>
+        </div>
+
+        <div class="restaurant-banner">
+            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5" class="banner-img">
+            <div class="restaurant-info">
+                <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999" class="restaurant-logo">
+                <div class="restaurant-title" onclick="handleTitleClick()">خواردەمەنی ئادەم 🍲</div>
+                <div class="restaurant-tags">خواردنی ماڵەوە • خۆش و بەتام و پاک</div>
+            </div>
+        </div>
+
+        <div class="menu-heading">مەینووی خواردنەکان</div>
+        <div id="adamMenuContainer">
+            <p style="text-align:center; color:#888; padding:20px;">هیچ خواردنێک لە مەینوودا نییە.</p>
+        </div>
+    </div>
+
+    <div class="floating-cart-btn" onclick="toggleCartModal()">
+        <span>🛒</span>
+        <span id="cartBadgeCount">0</span>
+    </div>
+
+    <div class="modal" id="adamModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>سەبەتەی داواکارییەکانی کڕیار</h3>
+                <button class="close-modal" onclick="toggleCartModal()">✕</button>
+            </div>
+            <div id="modalCartItems"></div>
+            
+            <div id="modalCartSummary" style="margin: 15px 0; font-size: 14px; border-top: 1px solid #eee; padding-top: 10px; display: none;">
+                <!-- ڕیزبەندی نوێ: کۆی گشتی لە سەرەوە، پاشان نرخی خواردن، لە کۆتاییدا گەیاندن -->
+                <div style="display: flex; justify-content: space-between; font-weight: bold; color: #ff5a00; font-size: 16px; margin-bottom: 8px; border-bottom: 1px dashed #ddd; padding-bottom: 8px;">
+                    <span id="modalCartTotal">کۆی گشتی: 1,500 دینار</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span>نرخی خواردنەکان:</span>
+                    <span id="subTotalText">0 دینار</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px; color: #666;">
+                    <span>نرخی گەیاندن:</span>
+                    <span>1,500 دینار</span>
+                </div>
+            </div>
+
+            <div class="checkout-box">
+                <label>ناوی تەواوی کڕیار:</label>
+                <input type="text" id="orderName" placeholder="ناوی خۆت بنووسە">
+                
+                <label>ژمارەی مۆبایل:</label>
+                <input type="tel" id="orderPhone" placeholder="0770XXXXXXX">
+                
+                <label>ناونیشانی تەواو (شار، کۆڵان، خانوو):</label>
+                <input type="text" id="orderAddress" placeholder="ناونیشانی ماڵەوە بۆ گەیاندن">
+                
+                <button class="btn-order-whatsapp" onclick="sendToWhatsApp()">
+                    🛒 ناردنی داواکاری بۆ واتسአپ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let adamMenu = JSON.parse(localStorage.getItem('adamExactMenu')) || [];
+        
+        // پاککردنەوەی نرخی هەڵە (NaN) ئەگەر لە داتای کۆندا هەبێت
+        adamMenu = adamMenu.map(item => {
+            let cleanPrice = Number(item.price);
+            if (isNaN(cleanPrice)) cleanPrice = 0;
+            return { ...item, price: cleanPrice };
+        });
+        localStorage.setItem('adamExactMenu', JSON.stringify(adamMenu));
+
+        let userCart = [];
+        let clickCount = 0;
+        let clickTimer = null;
+
+        function handleTitleClick() {
+            clickCount++;
+            clearTimeout(clickTimer);
+            
+            if (clickCount >= 10) {
+                clickCount = 0;
+                const panel = document.getElementById('adminPanelBox');
+                if (panel.style.display === 'block') {
+                    panel.style.display = 'none';
+                    document.body.classList.remove('admin-mode');
+                } else {
+                    panel.style.display = 'block';
+                    document.body.classList.add('admin-mode');
+                }
+            } else {
+                clickTimer = setTimeout(() => {
+                    clickCount = 0;
+                }, 1500);
+            }
+        }
+
+        function addNewFoodItem() {
+            const name = document.getElementById('inputName').value;
+            const priceVal = document.getElementById('inputPrice').value;
+            const imgFile = document.getElementById('inputImageFile').files[0];
+
+            if(!name || !priceVal || !imgFile) {
+                alert("تکایە هەموو خانەکان و وێنەی گەلەری پڕبکەرەوە!");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newItem = {
+                    id: Date.now(),
+                    name: name,
+                    price: Number(priceVal),
+                    img: e.target.result
+                };
+                adamMenu.push(newItem);
+                localStorage.setItem('adamExactMenu', JSON.stringify(adamMenu));
+                renderAdamMenu();
+                
+                document.getElementById('inputName').value = '';
+                document.getElementById('inputPrice').value = '';
+                document.getElementById('inputImageFile').value = '';
+                alert("خواردنەکە بە سەرکەوتوویی زیاد کرا!");
+            }
+            reader.readAsDataURL(imgFile);
+        }
+
+        function renderAdamMenu() {
+            const container = document.getElementById('adamMenuContainer');
+            container.innerHTML = '';
+            
+            if(adamMenu.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#888; padding:20px;">هیچ خواردنێک لە مەینوودا نییە.</p>`;
+                return;
+            }
+
+            adamMenu.forEach(item => {
+                let pNum = Number(item.price);
+                if(isNaN(pNum)) pNum = 0;
+                let formattedPrice = pNum.toLocaleString();
+                
+                container.innerHTML += `
+                    <div class="food-card">
+                        <img src="${item.img}" class="food-img">
+                        <div class="food-details">
+                            <div class="food-name">${item.name}</div>
+                            <div class="food-price">${formattedPrice} دینار</div>
+                            <button class="btn-add-cart" onclick="addToCart(${item.id})">+ زیادکردن بۆ سەبەتە</button>
+                        </div>
+                        <button class="btn-del" onclick="removeFoodItem(${item.id})">سڕینەوە</button>
+                    </div>
+                `;
+            });
+        }
+
+        function removeFoodItem(id) {
+            adamMenu = adamMenu.filter(i => i.id !== id);
+            localStorage.setItem('adamExactMenu', JSON.stringify(adamMenu));
+            renderAdamMenu();
+        }
+
+        function addToCart(id) {
+            const item = adamMenu.find(i => i.id === id);
+            let existing = userCart.find(i => i.id === id);
+            if(existing) {
+                existing.qty += 1;
+            } else {
+                userCart.push({ ...item, qty: 1 });
+            }
+            updateCartCount();
+            alert("خواردنەکە چوە سەبەتەوە! 🛒");
+        }
+
+        function updateCartCount() {
+            let totalQty = userCart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cartBadgeCount').innerText = totalQty;
+        }
+
+        function toggleCartModal() {
+            const modal = document.getElementById('adamModal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+            renderCartModalDetails();
+        }
+
+        function renderCartModalDetails() {
+            const list = document.getElementById('modalCartItems');
+            const summaryBox = document.getElementById('modalCartSummary');
+            list.innerHTML = '';
+            let totalAmount = 0;
+
+            if(userCart.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:#888; padding:15px;">سەبەتەکەت بەتاڵە</p>`;
+                summaryBox.style.display = 'none';
+                return;
+            }
+
+            summaryBox.style.display = 'block';
+
+            userCart.forEach((item, index) => {
+                let pNum = Number(item.price);
+                if(isNaN(pNum)) pNum = 0;
+                let itemTotal = pNum * item.qty;
+                totalAmount += itemTotal;
+                
+                list.innerHTML += `
+                    <div class="cart-row">
+                        <div>
+                            <div style="font-weight:bold;">${item.name}</div>
+                            <div style="color:#777; font-size:11px;">${pNum.toLocaleString()} دینار (دانە: ${item.qty})</div>
+                        </div>
+                        <div class="cart-row-controls">
+                            <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            let deliveryFee = 1500;
+            let finalTotal = totalAmount + deliveryFee;
+
+            document.getElementById('subTotalText').innerText = `${totalAmount.toLocaleString()} دینار`;
+            document.getElementById('modalCartTotal').innerText = `کۆی گشتی: ${finalTotal.toLocaleString()} دینار`;
+        }
+
+        function changeQty(index, change) {
+            userCart[index].qty += change;
+            if(userCart[index].qty <= 0) {
+                userCart.splice(index, 1);
+            }
+            updateCartCount();
+            renderCartModalDetails();
+        }
+
+        function sendToWhatsApp() {
+            const name = document.getElementById('orderName').value;
+            const phone = document.getElementById('orderPhone').value;
+            const address = document.getElementById('orderAddress').value;
+
+            if(!name || !phone || !address || userCart.length === 0) {
+                alert("تکایە هەموو خانەکانی گەیاندن پڕبکەرەوە و سەبەتەکەت پڕ بکە!");
+                return;
+            }
+
+            let msg = `داواکاری نوێ بۆ خواردەمەنی ئادەم:%0A`;
+            msg += `ناو: ${name}%0A`;
+            msg += `مۆبایل: ${phone}%0A`;
+            msg += `ناونیشان: ${address}%0A%0Aخواردنەکان:%0A`;
+
+            let total = 0;
+            userCart.forEach(i => {
+                let pNum = Number(i.price);
+                if(isNaN(pNum)) pNum = 0;
+                let sub = pNum * i.qty;
+                total += sub;
+                msg += `- ${i.name} (دانە: ${i.qty}) - ${pNum.toLocaleString()} دینار%0A`;
+            });
+            
+            let deliveryFee = 1500;
+            let finalTotal = total + deliveryFee;
+
+            msg += `%0Aکۆی گشتی: ${finalTotal.toLocaleString()} دینار`;
+            msg += `%0Aنرخی خواردنەکان: ${total.toLocaleString()} دینار`;
+            msg += `%0Aنرخی گەیاندن: ${deliveryFee.toLocaleString()} دینار`;
+
+            const myPhoneNum = "07700000000"; 
+            window.open(`https://wa.me/${myPhoneNum}?text=${msg}`, '_blank');
+        }
+
+        renderAdamMenu();
+    </script>
+</body>
+</html>
