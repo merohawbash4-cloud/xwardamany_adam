@@ -59,7 +59,7 @@
         .checkout-box input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; outline: none; }
         .checkout-box input:focus { border-color: #ff5a00; }
         
-        .btn-order-whatsapp { background: #00c853; color: white; border: none; width: 100%; padding: 13px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,200,83,0.3); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-order-viber { background: #7360f2; color: white; border: none; width: 100%; padding: 13px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(115,96,242,0.3); display: flex; align-items: center; justify-content: center; gap: 8px; }
     </style>
 </head>
 <body>
@@ -136,8 +136,8 @@
                 <label>ناونیشانی تەواو (کۆڵان، خانوو):</label>
                 <input type="text" id="orderAddress" placeholder="ناونیشانی ماڵەوە بۆ گەیاندن">
                 
-                <button class="btn-order-whatsapp" onclick="sendToWhatsApp()">
-                    🛒 ناردنی داواکاری بۆ واتسአپ
+                <button class="btn-order-viber" onclick="sendToViber()">
+                    💬 ناردنی داواکاری بۆ ڤایبەر
                 </button>
             </div>
         </div>
@@ -313,7 +313,7 @@
             renderCartModalDetails();
         }
 
-        function sendToWhatsApp() {
+        function sendToViber() {
             const name = document.getElementById('orderName').value;
             const phone = document.getElementById('orderPhone').value;
             const address = document.getElementById('orderAddress').value;
@@ -323,10 +323,10 @@
                 return;
             }
 
-            let msg = `داواکاری نوێ بۆ خواردەمەنی ئادەم:%0A`;
-            msg += `ناو: ${name}%0A`;
-            msg += `مۆبایل: ${phone}%0A`;
-            msg += `ناونیشان: ${address}%0A%0Aخواردنەکان:%0A`;
+            let msg = `داواکاری نوێ بۆ خواردەمەنی ئادەم:\n`;
+            msg += `ناو: ${name}\n`;
+            msg += `مۆبایل: ${phone}\n`;
+            msg += `ناونیشان: ${address}\n\nخواردنەکان:\n`;
 
             let total = 0;
             userCart.forEach(i => {
@@ -334,13 +334,13 @@
                 if(isNaN(pNum)) pNum = 0;
                 let sub = pNum * i.qty;
                 total += sub;
-                msg += `- ${i.name} (دانە: ${i.qty}) - ${pNum.toLocaleString()} دینار%0A`;
+                msg += `- ${i.name} (دانە: ${i.qty}) - ${pNum.toLocaleString()} دینار\n`;
             });
 
-            msg += `%0Aکۆی گشتی: ${total.toLocaleString()} دینار`;
+            msg += `\nکۆی گشتی: ${total.toLocaleString()} دینار`;
 
-            const myPhoneNum = "9647824821063"; 
-            window.open(`https://wa.me/${myPhoneNum}?text=${msg}`, '_blank');
+            const myPhoneNum = "+9647824821063"; 
+            window.open(`viber://chat?number=${encodeURIComponent(myPhoneNum)}&text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         renderAdamMenu();
