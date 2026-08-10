@@ -117,17 +117,12 @@
             <div id="modalCartItems"></div>
             
             <div id="modalCartSummary" style="margin: 15px 0; font-size: 14px; border-top: 1px solid #eee; padding-top: 10px; display: none;">
-                <!-- ڕیزبەندی نوێ: کۆی گشتی لە سەرەوە، پاشان نرخی خواردن، لە کۆتاییدا گەیاندن -->
                 <div style="display: flex; justify-content: space-between; font-weight: bold; color: #ff5a00; font-size: 16px; margin-bottom: 8px; border-bottom: 1px dashed #ddd; padding-bottom: 8px;">
-                    <span id="modalCartTotal">کۆی گشتی: 1,500 دینار</span>
+                    <span id="modalCartTotal">کۆی گشتی: 0 دینار</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
                     <span>نرخی خواردنەکان:</span>
                     <span id="subTotalText">0 دینار</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; margin-bottom: 5px; color: #666;">
-                    <span>نرخی گەیاندن:</span>
-                    <span>1,500 دینار</span>
                 </div>
             </div>
 
@@ -138,7 +133,7 @@
                 <label>ژمارەی مۆبایل:</label>
                 <input type="tel" id="orderPhone" placeholder="0770XXXXXXX">
                 
-                <label>ناونیشانی تەواو (شار، کۆڵان، خانوو):</label>
+                <label>ناونیشانی تەواو (کۆڵان، خانوو):</label>
                 <input type="text" id="orderAddress" placeholder="ناونیشانی ماڵەوە بۆ گەیاندن">
                 
                 <button class="btn-order-whatsapp" onclick="sendToWhatsApp()">
@@ -151,7 +146,6 @@
     <script>
         let adamMenu = JSON.parse(localStorage.getItem('adamExactMenu')) || [];
         
-        // پاککردنەوەی نرخی هەڵە (NaN) ئەگەر لە داتای کۆندا هەبێت
         adamMenu = adamMenu.map(item => {
             let cleanPrice = Number(item.price);
             if (isNaN(cleanPrice)) cleanPrice = 0;
@@ -306,11 +300,8 @@
                 `;
             });
 
-            let deliveryFee = 1500;
-            let finalTotal = totalAmount + deliveryFee;
-
             document.getElementById('subTotalText').innerText = `${totalAmount.toLocaleString()} دینار`;
-            document.getElementById('modalCartTotal').innerText = `کۆی گشتی: ${finalTotal.toLocaleString()} دینار`;
+            document.getElementById('modalCartTotal').innerText = `کۆی گشتی: ${totalAmount.toLocaleString()} دینار`;
         }
 
         function changeQty(index, change) {
@@ -345,15 +336,10 @@
                 total += sub;
                 msg += `- ${i.name} (دانە: ${i.qty}) - ${pNum.toLocaleString()} دینار%0A`;
             });
-            
-            let deliveryFee = 1500;
-            let finalTotal = total + deliveryFee;
 
-            msg += `%0Aکۆی گشتی: ${finalTotal.toLocaleString()} دینار`;
-            msg += `%0Aنرخی خواردنەکان: ${total.toLocaleString()} دینار`;
-            msg += `%0Aنرخی گەیاندن: ${deliveryFee.toLocaleString()} دینار`;
+            msg += `%0Aکۆی گشتی: ${total.toLocaleString()} دینار`;
 
-            const myPhoneNum = "07700000000"; 
+            const myPhoneNum = "9647824821063"; 
             window.open(`https://wa.me/${myPhoneNum}?text=${msg}`, '_blank');
         }
 
@@ -361,4 +347,3 @@
     </script>
 </body>
 </html>
-const myPhoneNum = "07824821063";
